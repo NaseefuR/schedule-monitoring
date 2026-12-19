@@ -833,76 +833,90 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div className="header-main">
-          <div className="brand">
-            <span className="logo"><Icon name="bolt" size={19} /></span>
-            <div className="brand-copy">
-              <strong>SDLC<span> / </span>MONITOR</strong>
-              <small>WORKFLOW CONTROL PLANE</small>
-            </div>
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="logo"><Icon name="bolt" size={19} /></span>
+          <div className="brand-copy">
+            <strong>SDLC<span> / </span>MONITOR</strong>
+            <small>OPERATIONS PLATFORM</small>
           </div>
-          <div className="workspace-indicator">
-            <span className="workspace-glyph">O</span>
-            <div><small>WORKSPACE</small><strong>Orchestration</strong></div>
-            <span className="workspace-chevron">⌄</span>
+        </div>
+        <div className="workspace-indicator">
+          <span className="workspace-glyph">O</span>
+          <div><small>WORKSPACE</small><strong>Orchestration</strong></div>
+          <span className="workspace-chevron">⌄</span>
+        </div>
+        <div className="sidebar-label">WORKSPACE</div>
+        <nav className="primary-nav" aria-label="Primary navigation">
+          {NAV.map((item) => (
+            <button
+              key={item.name}
+              className={item.name === tab ? 'active' : ''}
+              aria-current={item.name === tab ? 'page' : undefined}
+              onClick={() => setTab(item.name)}
+            >
+              <Icon name={item.icon} size={18} />
+              <span>{item.name}</span>
+              {item.name === 'Executions' && <span className="nav-live-dot" aria-label="Live updates" />}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="system-card">
+            <span className="system-mark"><i /></span>
+            <div><strong>All systems normal</strong><small>Workflow engine operational</small></div>
+          </div>
+          <div className="sidebar-user">
+            <span className="header-avatar">S</span>
+            <div><strong>SDLC Monitor</strong><small>Operations workspace</small></div>
+            <span className="workspace-chevron">···</span>
+          </div>
+        </div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <div className="topbar-context">
+            <span>Workspace</span><b>/</b><strong>{tab}</strong>
           </div>
           <div className="header-actions">
+            <label className="search">
+              <Icon name="search" size={16} />
+              <input aria-label="Search records" placeholder="Search records..." value={query} onChange={(event) => setQuery(event.target.value)} />
+              <kbd>/</kbd>
+            </label>
             <span className={`live-indicator ${auto ? 'is-live' : ''}`}>
               <i />{auto ? 'LIVE' : 'PAUSED'}
             </span>
-            <label className="search">
-              <Icon name="search" size={16} />
-              <input aria-label="Search records" placeholder="Search..." value={query} onChange={(event) => setQuery(event.target.value)} />
-              <kbd>/</kbd>
-            </label>
             <label className="auto-control" title="Toggle automatic refresh">
-              <Icon name="refresh" size={15} />
-              <span>Auto</span>
+              <span>Auto-refresh</span>
               <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
               <i />
             </label>
-            <button className="icon-btn" onClick={refresh} aria-label="Refresh data" title="Refresh data"><Icon name="refresh" size={16} /></button>
-            <button className="header-avatar" aria-label="Workspace profile">S</button>
+            <button className="icon-btn" onClick={refresh} aria-label="Refresh data" title="Refresh data"><Icon name="refresh" size={17} /></button>
           </div>
-        </div>
-        <div className="header-nav-row">
-          <nav aria-label="Primary navigation">
-            {NAV.map((item) => (
-              <button
-                key={item.name}
-                className={item.name === tab ? 'active' : ''}
-                aria-current={item.name === tab ? 'page' : undefined}
-                onClick={() => setTab(item.name)}
-              >
-                <Icon name={item.icon} size={16} /> {item.name}
+        </header>
+        <main className="app-main">
+          <div className="page-heading">
+            <div>
+              <div className="eyebrow"><span>OPERATIONS</span><b>/</b>{tab.toUpperCase()}</div>
+              <h1>{tab === 'Dashboard' ? 'Operations overview' : tab}</h1>
+              <p>{descriptions[tab]}</p>
+            </div>
+            {tab !== 'Create' && (
+              <button className="create-shortcut" onClick={() => setTab('Create')}>
+                <Icon name="plus" size={17} /> New workflow
               </button>
-            ))}
-          </nav>
-          <div className="header-region"><span className="region-dot" /> SYSTEM HEALTHY</div>
-        </div>
-      </header>
-      <main className="app-main">
-        <div className="page-heading">
-          <div>
-            <div className="eyebrow"><span>CONTROL ROOM</span><b>/</b>{tab.toUpperCase()}</div>
-            <h1>{tab === 'Dashboard' ? 'Operations overview' : tab}</h1>
-            <p>{descriptions[tab]}</p>
+            )}
           </div>
-          {tab !== 'Create' && (
-            <button className="create-shortcut" onClick={() => setTab('Create')}>
-              <Icon name="plus" size={16} /> New workflow
-            </button>
-          )}
-        </div>
-        <div className={`page-content ${tab === 'Dashboard' ? 'dashboard-content' : ''}`}>
-          <View refreshKey={refreshKey} query={query} onOpenExecution={setOpenExecution} onChanged={refresh} />
-        </div>
-        <footer className="app-footer">
-          <span>SDLC MONITOR <i>•</i> WORKFLOW OPERATIONS</span>
-          <span>Refresh interval <strong>15 sec</strong></span>
-        </footer>
-      </main>
+          <div className={`page-content ${tab === 'Dashboard' ? 'dashboard-content' : ''}`}>
+            <View refreshKey={refreshKey} query={query} onOpenExecution={setOpenExecution} onChanged={refresh} />
+          </div>
+          <footer className="app-footer">
+            <span>SDLC MONITOR <i>•</i> WORKFLOW OPERATIONS</span>
+            <span>Refresh interval <strong>15 sec</strong></span>
+          </footer>
+        </main>
+      </div>
       {openExecution && (
         <ExecutionDrawer executionId={openExecution} refreshKey={refreshKey} onClose={() => setOpenExecution(null)} />
       )}
